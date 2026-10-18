@@ -13,6 +13,7 @@ float speed = 0.05;      // アニメーションの速度
 
 float angleOffset = 0;   // 円を動かす調整値
 boolean isDarkMode = false; // トグルスイッチの状態
+boolean showDebug = true;   // 画面すみに変数を表示するか（d キーで切り替え）
 
 void setup() {
   fullScreen(); // 全画面に表示
@@ -50,6 +51,46 @@ void draw() {
 
     circle(x, y, circleSize + (i % 2 == 0 ? 30 : -30)); // x, yの場所に円を描く大きさは偶数回目は+30、奇数回目は-30する
   }
+
+  drawDebugInfo(); // 画面すみに変数の値を表示
+}
+
+void drawDebugInfo() {
+  if (!showDebug) return; // 非表示なら何もしない
+
+  pushStyle();      // 今の色やテキスト設定を退避
+  resetMatrix();    // translate を解除して原点を画面左上に戻す
+  blendMode(BLEND); // 文字が背景と混ざらないように通常の混ぜ方に戻す
+
+  textSize(16);
+  textAlign(LEFT, CENTER); // ●と文字の高さを揃える
+
+  float x = 20;          // 左端の位置
+  float y = 30;          // 1行目の位置
+  float lineHeight = 26; // 行の間隔
+
+  // 変数ごとに●の色を変えて識別できるようにする（色相, 彩度, 明度）
+  drawDebugLine(x, y + lineHeight * 0, color(0, 85, 100),   "circleCount", str(circleCount));
+  drawDebugLine(x, y + lineHeight * 1, color(30, 90, 100),  "circleSize ", nf(circleSize, 0, 1));
+  drawDebugLine(x, y + lineHeight * 2, color(55, 95, 95),   "hueValue   ", nf(hueValue, 0, 1));
+  drawDebugLine(x, y + lineHeight * 3, color(120, 80, 80),  "alphaValue ", nf(alphaValue, 0, 1));
+  drawDebugLine(x, y + lineHeight * 4, color(265, 70, 95),  "distance   ", nf(distance, 0, 1));
+  drawDebugLine(x, y + lineHeight * 5, color(310, 80, 100), "speed      ", nf(speed, 0, 3));
+  drawDebugLine(x, y + lineHeight * 6, color(195, 50, 100), "isDarkMode ", str(isDarkMode)); // 水色
+
+  popStyle(); // 退避した設定を戻す
+}
+
+void drawDebugLine(float x, float y, color dotColor, String label, String value) {
+  fill(dotColor);      // ●の色
+  circle(x + 7, y, 14); // 文字の手前に●を描く
+
+  if (isDarkMode) {
+    fill(0, 0, 100); // 暗い背景なので白い文字
+  } else {
+    fill(0, 0, 0);   // 明るい背景なので黒い文字
+  }
+  text(label + " : " + value, x + 24, y);
 }
 
 void serialEvent(Serial myPort) {
@@ -101,6 +142,12 @@ void serialEvent(Serial myPort) {
         }
       }
     }
+  }
+}
+
+void keyPressed() {
+  if (key == 'd' || key == 'D') { // d キーでデバッグ表示を切り替え
+    showDebug = !showDebug;
   }
 }
 
