@@ -1,6 +1,7 @@
 import { Image } from '../interfaces'
 
 export const imageData: Image[] = [
+  { id: 20270102, name: '20270102.gif' },
   { id: 20270101, name: '20270101.gif' },
   { id: 20260530, name: '20260530.png' },
   { id: 20260214, name: '20260214.gif' },
